@@ -41,6 +41,7 @@ function Solution({q,label,copy,model}:{q:Question; label:string; copy:Copy; mod
 function Sources({row}:{row:Row}) {
   const [open,setOpen]=useState(false)
   const result=row.result!
+  const safeSources=result.sources.filter(item=>item.url.startsWith('https://'))
   const navigate=(url:string)=>{
     if(/^https:\/\//.test(url)) void Linking.openURL(url).catch(()=>{})
   }
@@ -56,12 +57,12 @@ function Sources({row}:{row:Row}) {
         return false
       }} onOpenWindow={e=>navigate(e.nativeEvent.targetUrl)}
     />}
-    {result.sources.length>0 && <View>
+    {safeSources.length>0 && <View>
       <Pressable accessibilityRole="button" style={s.links} onPress={()=>setOpen(!open)}>
-        {icon('globe',14,color.secondary)}<Text style={s.meta}>Photo {row.id} · Web sources ({result.sources.length})</Text>
+        {icon('globe',14,color.secondary)}<Text style={s.meta}>Photo {row.id} · Web sources ({safeSources.length})</Text>
         {icon(open?'chevron.up':'chevron.down',13,color.secondary)}
       </Pressable>
-      {open&&result.sources.filter(item=>item.url.startsWith('https://')).map(item=>
+      {open&&safeSources.map(item=>
         <Pressable key={item.url} style={s.links} accessibilityRole="link" onPress={()=>navigate(item.url)}>
           <Text numberOfLines={2} style={[s.meta,{color:color.accent}]}>{item.title}</Text>
         </Pressable>)}

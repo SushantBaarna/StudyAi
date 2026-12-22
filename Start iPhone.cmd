@@ -33,7 +33,7 @@ echo Connect the iPhone and this PC to the same private Wi-Fi network.
 echo Scan the new QR code with the iPhone Camera app.
 echo Keep this window open during testing. Press Ctrl+C to stop.
 echo.
-call npm.cmd run start -- --lan --no-dev --minify
+call npm.cmd run start -- --lan --no-dev --minify --clear
 if errorlevel 1 goto :failed
 exit /b 0
 
