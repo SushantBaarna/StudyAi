@@ -4,9 +4,9 @@ The iOS app is built with React Native and Expo SDK 58. It uses the native camer
 
 ## Try it from Windows
 
-1. Install [Expo Go on your iPhone](https://apps.apple.com/app/expo-go/id982107779). This project targets the SDK 58 release and iOS 16.4 or newer.
+1. Install [Expo Go on your iPhone](https://apps.apple.com/app/expo-go/id982107779). Sign in to Expo Go or [create a free Expo account](https://expo.dev/signup). This project targets the SDK 58 release and iOS 16.4 or newer.
 2. On the PC, install [Node.js 24 LTS](https://nodejs.org/en/download) with npm. [Download StudyAi](https://github.com/SushantBaarna/StudyAi/archive/refs/heads/main.zip) and choose **Extract All**. Keep the full folder together, since the app shares files in `src` and `public` with the web version.
-3. Connect both devices to the same trusted Wi-Fi. Double-click **Start iPhone.cmd** at the root of the extracted folder. It checks Node, runs `npm ci` in the mobile folder on first use and starts Expo Go over the local network. The first run takes longer. If Windows asks about network access, choose only your trusted private network.
+3. Connect both devices to the same trusted Wi-Fi. Double-click **Start iPhone.cmd** at the root of the extracted folder. It installs dependencies on first use and checks your Expo CLI account. If prompted, sign in through your PC browser with the **same Expo account** as on the phone. Check the username shown in the terminal before scanning. The first run takes longer. If Windows asks about network access, choose only your trusted private network.
 4. Scan the QR code with the iPhone Camera and tap the Expo Go banner. Allow Local Network access when requested. Keep the PC window open while testing. Close it with Ctrl+C when finished.
 5. Tap **Connect AI**, select OpenAI or Gemini and paste a personal API key into the iPhone app. Allow camera access. Tap the shutter once per photo, or choose multiple photos from the library. There is no send button. The API key is checked on the first request.
 
@@ -15,8 +15,19 @@ You can also run the following from the repository root in PowerShell if you pre
 ```powershell
 cd mobile
 npm.cmd ci
+npx.cmd expo login
+npx.cmd expo whoami
 npm.cmd start -- --lan --no-dev --minify
 ```
+
+### If Expo Go says you need to be signed in
+
+The “iOS Bundled” message only confirms the app code was prepared. Expo Go checks sign-in separately.
+
+1. Stop the running launcher with Ctrl+C. Open Expo Go on your iPhone and sign in.
+2. In Windows File Explorer, open the extracted `mobile` folder, type `cmd` in the address bar and press Enter.
+3. Run `npx expo login` and complete the browser sign-in. Run `npx expo whoami` to verify the username. If a different account is active, run `npx expo logout` and repeat the login with the correct account.
+4. Restart **Start iPhone.cmd** and scan the fresh QR code. No reinstall or Apple Developer membership is needed for Expo Go.
 
 If the QR code does not connect, check that the PC and phone can reach each other on the private network. Guest Wi-Fi can isolate devices. If the App Store has moved on from SDK 58, Expo Go may require an SDK upgrade. The Windows launcher uses Expo Go as a host. It does not install a separately signed app.
 
