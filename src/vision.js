@@ -102,7 +102,11 @@ export async function solvePhoto({ bytes, key, model, mode, signal, send = fetch
   if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255) throw new SolveError('Select a valid photo.', 400)
   let binary = ''
   for (let i = 0; i < bytes.length; i += 16384) binary += String.fromCharCode(...bytes.subarray(i, i+16384))
-  const image = btoa(binary)
+  return solveImage({ image: btoa(binary), key, model, mode, signal, send, provider })
+}
+
+// The iPhone app encodes a resized JPEG natively before calling this shared path.
+export async function solveImage({ image, key, model, mode, signal, send = fetch, provider = 'openai' }) {
   const google = provider === 'gemini'
   const name = google ? 'Gemini' : 'OpenAI'
   const endpoint = google ? 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent'

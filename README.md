@@ -1,5 +1,9 @@
 # SnapSolve
 
+**iPhone app** · [Windows setup and standalone iOS builds](mobile/README.md)
+
+## Web version
+
 SnapSolve is a private mobile web app for solving photographed questions with OpenAI or Gemini. It uses a persistent camera view, parallel requests and a running answer list. It can also import several photos at once.
 
 ## Use it on a phone

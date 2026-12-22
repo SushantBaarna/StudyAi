@@ -1,0 +1,12 @@
+.expo/
+ios/
+android/
+*.mobileprovision
+*.p12
+*.p8
+*.cer
+*.pem
+*.ipa
+*.xcarchive
+credentials.json
+*.tsbuildinfo
