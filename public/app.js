@@ -21,12 +21,12 @@ const queue = new PhotoQueue(async (input, options, signal) => {
     if (!input.initial) await new Promise(resolve=>setTimeout(resolve, input.number % 2 ? 650 : 1250))
     return sampleResult(input.number)
   }
-  if (!ready(options.provider)) throw new Error('Connect AI to solve this photo.')
-  return sendPhoto(input, options, keyFor(options.provider), signal)
+  if (!ready()) throw new Error('Connect Gemini to solve this photo.')
+  return sendPhoto(input, options, keyFor(), signal)
 }, render)
 
 function done() { return queue.items.filter(job=>job.state==='done') }
-function unlinked() { return queue.items.filter(job=>job.state==='error' && job.error==='Connect AI to solve this photo.') }
+function unlinked() { return queue.items.filter(job=>job.state==='error' && job.error==='Connect Gemini to solve this photo.') }
 function refreshKey(follow) {
   const key = $('#answerKey')
   const choices = []
@@ -95,7 +95,7 @@ function showSamples() {
   $('#start').hidden=false
   $('#fallback').hidden=true
   $('.frame').hidden=false
-  $('#flipCamera').hidden=false
+  $('#flipCamera').hidden=true
   captureLabel('Scan sample question','Tap to scan sample')
   queue.clear()
   nextSample=4
@@ -110,7 +110,7 @@ function leaveDemo() {
   $('#finder').classList.remove('demo')
   $('#start').hidden=true
   $('#mode span').textContent='Camera'
-  captureLabel('Take a photo',ready() ? 'Auto-solve on' : 'Connect AI for answers')
+  captureLabel('Take a photo',ready() ? 'Auto-solve on' : 'Connect Gemini for answers')
 }
 function openSettings(connection=false) {
   userActed=true
@@ -181,7 +181,7 @@ async function startCamera() {
     video.classList.toggle('front',actual==='user')
     if (actual && actual!==side) toast('Only one camera is available.')
     $('#mode span').textContent='Live camera'
-    captureLabel('Take a photo',ready() ? 'Auto-solve on' : 'Connect AI for answers')
+    captureLabel('Take a photo',ready() ? 'Auto-solve on' : 'Connect Gemini for answers')
     $('#flash').hidden=!track.getCapabilities?.().torch
     track.onended=()=>{if(attempt===cameraAttempt){stop();fallback('Camera paused. Tap below to reconnect.')}}
   } catch (error) {

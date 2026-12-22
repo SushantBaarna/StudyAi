@@ -1,4 +1,4 @@
-import { providers } from './models.js'
+import { models } from './models.js'
 export const $ = s => document.querySelector(s)
 export function el(tag, cls, text) {
   const node = document.createElement(tag)
@@ -49,16 +49,27 @@ export async function copyText(text, message = 'Copied') {
   }
   toast(message)
 }
-function formatCode(code) {
+function formatCode(code, language = '') {
   const node = el('code')
+  const lang = language.toLowerCase()
+  const usesHash = /\b(python|py|ruby|rb|bash|sh|shell|zsh|yaml|yml|r|perl|toml|makefile)\b/.test(lang)
+  const usesSql = /\bsql\b/.test(lang)
+  const commentPattern = usesSql ? '--.*' : usesHash ? '#.*' : '\\/\\/.*|\\/\\*[\\s\\S]*?\\*\\/'
   // Highlight tokens as text nodes. No provider text is injected into HTML.
-  const tokens = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#.*|\/\/.*|\b(?:class|if|else|def|elif|return|from|let|const|var|yield|int|void|bool|function|for|while|try|catch|except|async|await|break|in|of|import|not|or|and|True|False|None|null|public|static|new)\b|\b\d+\b|\b\w+(?=\())/g
+  const keywords = 'class|if|else|def|elif|return|from|let|const|var|yield|int|void|bool|function|for|while|try|catch|except|finally|async|await|break|continue|pass|raise|throw|switch|case|default|struct|enum|export|in|of|import|not|or|and|is|self|this|super|True|False|None|true|false|null|undefined|public|private|static|new|fn|pub|mut|SELECT|FROM|WHERE|JOIN|GROUP|ORDER|BY|DISTINCT|INSERT|UPDATE|DELETE'
+  const tokens = new RegExp(
+    '("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|' + commentPattern +
+    '|\\b(?:' + keywords + ')\\b' +
+    '|\\b(?:0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?)\\b' +
+    '|\\b\\w+(?=\\())', 'g'
+  )
+  const isComment = usesSql ? s => s.startsWith('--') : usesHash ? s => s.startsWith('#') : s => s.startsWith('//') || s.startsWith('/*')
   const pieces = code.split(tokens)
-  for (const [i,str] of pieces.entries()) {
-    if (!(i%2)) {node.append(str);continue}
-    const color = /^['"]/.test(str) ? 'str' : /^(#|\/\/)/.test(str) ? 'comment' :
-      /^\d/.test(str) ? 'num' : pieces[i+1]?.startsWith('(') ? 'fn' : 'kw'
-    node.append(el('span',color,str))
+  for (const [i, str] of pieces.entries()) {
+    if (!(i % 2)) { node.append(str); continue }
+    const color = /^['"]/.test(str) ? 'str' : isComment(str) ? 'comment' :
+      /^\d/.test(str) ? 'num' : pieces[i + 1]?.startsWith('(') ? 'fn' : 'kw'
+    node.append(el('span', color, str))
   }
   const pre = el('pre')
   pre.append(node)
@@ -70,7 +81,7 @@ function codeBox(question) {
   const label = el('span')
   label.append(icon('code'),question.language || 'Code')
   heading.append(label,button('Copy code','icon-button',()=>copyText(question.answer, 'Code copied'),'copy',true))
-  box.append(heading,formatCode(question.answer))
+  box.append(heading,formatCode(question.answer, question.language))
   return box
 }
 export function marker(question, id, index, total) {
@@ -81,11 +92,11 @@ export function copyLine(q, mark) {
   return [mark, ' · ', q.topic, q.kind === 'code' ? '\n' : ' — ',q.choice ? q.choice + '. ' : '', q.answer].join('')
 }
 function addSources(node,result) {
-  if (!result.sources?.length) return
+  const safe = (result.sources || []).filter(source => /^https:\/\//.test(source.url))
+  if (!safe.length) return
   const links = el('details','sources')
   links.append(el('summary',null,'Web sources for this photo'))
-  for (const source of result.sources) {
-    if (!/^https?:\/\//.test(source.url)) continue
+  for (const source of safe) {
     const link = el('a','source',source.title)
     link.href = source.url
     link.target='_blank'
@@ -119,7 +130,7 @@ function answerCard(q, job, index) {
   addSources(extra,job.result)
   const row = el('div','answer-actions')
   row.append(button('Copy answer','',()=>copyText(copyLine(q,mark),'Answer copied'),'copy'),
-    el('small',null,job.options.demo ? 'Sample answer' : providers[job.options.provider].models[job.options.model]))
+    el('small',null,job.options.demo ? 'Sample answer' : (models[job.options.model] || job.options.model)))
   extra.append(row)
   card.append(extra)
   return card
