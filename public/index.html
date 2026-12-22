@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101113">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Capture questions and see your answers together as they arrive.">
+  <link rel="icon" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" href="/manrope.woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <title>SnapSolve</title>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+  <symbol id="scan" viewBox="0 0 36 36"><path d="M12 3H7a4 4 0 0 0-4 4v5M24 3h5a4 4 0 0 1 4 4v5M3 24v5a4 4 0 0 0 4 4h5m12 0h5a4 4 0 0 0 4-4v-5" stroke-width="3.2"/><path d="M20.6 6.6 8.8 20h7.6l-1.1 9.4L27.2 16h-7.7z" fill="currentColor"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M6.5 6.5 8.4 3.8A1.5 1.5 0 0 1 9.7 3h4.6a1.5 1.5 0 0 1 1.3.8l1.9 2.7H20A2.5 2.5 0 0 1 22.5 9v9a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 18V9A2.5 2.5 0 0 1 4 6.5z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="m9.6 2-.55 2.35a8.7 8.7 0 0 0-2.05 1.2l-2.3-.68-2.4 4.2L4 10.72a8 8 0 0 0 0 2.56l-1.7 1.65 2.4 4.2 2.3-.68a8.7 8.7 0 0 0 2.05 1.2L9.6 22h4.8l.55-2.35a8.7 8.7 0 0 0 2.05-1.2l2.3.68 2.4-4.2-1.7-1.65a8 8 0 0 0 0-2.56l1.7-1.65-2.4-4.2-2.3.68a8.7 8.7 0 0 0-2.05-1.2L14.4 2z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+  <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.6"/><circle cx="8.6" cy="8.6" r="1.65"/><path d="m21 15.4-4.2-4.2a2 2 0 0 0-2.8 0L5 20.5"/></symbol>
+  <symbol id="flip" viewBox="0 0 24 24"><path d="M21.3 10a9.6 9.6 0 0 0-16-4.5L2.7 8M2.7 3v5H8m-5.3 6a9.6 9.6 0 0 0 16 4.5l2.6-2.5m0 5v-5H16"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M10.2 3.5c1.45 6.7 2.7 8 9 9.5-6.3 1.5-7.55 2.8-9 9.5C8.75 15.8 7.5 14.5 1.2 13c6.3-1.5 7.55-2.8 9-9.5Z"/><path d="M19.6 1v6.2m-3.1-3.1h6.2"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2.25"/><path d="M15.5 5.5V5A2 2 0 0 0 13.5 3H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"/></symbol>
+  <symbol id="delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V4a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4v2M5.5 6l.9 13.3a2 2 0 0 0 2 1.9h7.2a2 2 0 0 0 2-1.9L18.5 6M10 10v7m4-7v7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="maximize" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="m14 2-11 12h8l-1 8 11-12h-8z"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q9 3 2 5v14q7-2 10 1 3-3 10-1V5q-7-2-10 1zM12 6v14"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="warning" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.1"/></symbol>
+</svg>
+<header class="bar">
+  <div class="nav">
+    <div class="wordmark"><svg class="icon"><use href="#scan"/></svg>SnapSolve</div>
+    <div class="nav-actions">
+      <button id="connection" class="pill"><svg class="icon"><use href="#spark"/></svg><span>Connect AI</span></button>
+      <button id="settings" class="icon-button" aria-label="Settings" title="Settings"><svg class="icon"><use href="#gear"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="finder" class="finder demo" aria-label="Camera">
+    <div class="paper"></div>
+    <video id="video" playsinline webkit-playsinline autoplay muted hidden></video>
+    <div class="mask"></div>
+    <div class="findertop">
+      <span id="mode" class="glass"><i></i><span>Sample mode</span></span>
+      <button id="start" class="glass"><svg class="icon"><use href="#camera"/></svg>Use camera</button>
+      <button id="flash" class="glass" aria-label="Flashlight" aria-pressed="false" title="Flashlight" hidden><svg class="icon"><use href="#bolt"/></svg></button>
+    </div>
+    <div class="frame">
+      <b></b><b></b><b></b><b></b>
+      <div class="document" id="example"></div>
+    </div>
+    <div id="fallback" class="fallback" hidden>
+      <svg class="icon"><use href="#camera"/></svg>
+      <strong>Camera unavailable</strong>
+      <p></p>
+      <button class="glass" id="again">Try camera again</button>
+    </div>
+    <div class="controls">
+      <button id="gallery" class="round" title="Choose photos" aria-label="Choose photos"><svg class="icon"><use href="#photo"/></svg></button>
+      <button id="shutter" aria-label="Scan sample question" title="Scan sample question"><span><svg class="icon"><use href="#camera"/></svg></span></button>
+      <button id="flipCamera" class="round" title="Switch camera" aria-label="Switch camera"><svg class="icon"><use href="#flip"/></svg></button>
+    </div>
+    <div id="captureHint">Tap to scan sample</div>
+    <div class="blink" aria-hidden="true"></div>
+    <input type="file" id="files" accept="image/*" multiple hidden>
+    <input type="file" id="nativeCamera" accept="image/*" capture="environment" hidden>
+  </section>
+  <section class="results" aria-label="Answers">
+    <div class="results-header">
+      <h1>Answers <span id="count">0</span></h1>
+      <div class="actions">
+        <button id="copyAll"><svg class="icon"><use href="#copy"/></svg>Copy all</button>
+        <div class="divider"></div>
+        <button id="clear" class="icon-button" title="Clear answers" aria-label="Clear answers"><svg class="icon"><use href="#delete"/></svg></button>
+        <button id="expand" class="icon-button mobile" aria-label="Expand answers"><svg class="icon"><use href="#maximize"/></svg></button>
+      </div>
+    </div>
+    <div id="answerKey" aria-label="Multiple-choice answer key" hidden></div>
+    <div id="answers" tabindex="0" aria-label="Answers in photo order"></div>
+    <div class="empty" hidden id="empty">
+      <svg class="icon"><use href="#scan"/></svg>
+      <h2>Ready for a question</h2>
+      <p>Take a photo to see your answers here.</p>
+    </div>
+  </section>
+</main>
+<dialog id="panel" aria-labelledby="dialogTitle">
+ <div class="dialog-heading"><h2 id="dialogTitle"></h2><button class="icon-button" id="dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div>
+ <div id="dialogBody"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sr" class="sr" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
