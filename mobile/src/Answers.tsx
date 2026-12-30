@@ -8,11 +8,12 @@ type Copy = (value:string)=>void
 
 function Solution({q,label,copy,model}:{q:Question; label:string; copy:Copy; model:string}) {
   const [open,setOpen]=useState(false)
+  const cue=(q.question||q.topic||'').trim()
   return <View style={s.card}>
     <Pressable style={s.top} onPress={()=>setOpen(!open)} accessibilityRole="button"
-      accessibilityLabel={label+' '+q.topic+', explanation'} accessibilityState={{expanded:open}}>
+      accessibilityLabel={label+' '+cue+', explanation'} accessibilityState={{expanded:open}}>
       <Text style={s.marker}>{label}</Text>
-      <Text style={s.topic} numberOfLines={open?undefined:2}>{q.topic}</Text>
+      <Text style={s.topic} numberOfLines={open?undefined:3}>{cue}</Text>
       {icon(open?'chevron.up':'chevron.down',14,color.dim)}
     </Pressable>
     {q.kind==='code' ? <View style={s.codeBox}>
@@ -29,8 +30,9 @@ function Solution({q,label,copy,model}:{q:Question; label:string; copy:Copy; mod
       <Text selectable style={[s.value,q.answer.length>42&&s.long,q.kind==='unclear'&&{color:color.amber}]}>{q.answer}</Text>
     </View>}
     {open&&<View style={s.detail}>
+      {!!q.question && !!q.topic && q.topic.trim()!==q.question.trim() && <Text style={s.tag}>{q.topic.trim()}</Text>}
       {!!q.detail && <Text style={s.explanation} selectable>{q.detail}</Text>}
-      <View style={s.top}>
+      <View style={s.metaRow}>
         <Text style={s.model}>{model}</Text>
         <Tool name="doc.on.doc" label="Copy answer" onPress={()=>copy((q.choice?q.choice+'. ':'')+q.answer)} size={17}/>
       </View>
@@ -41,6 +43,7 @@ function Solution({q,label,copy,model}:{q:Question; label:string; copy:Copy; mod
 function Sources({row}:{row:Row}) {
   const [open,setOpen]=useState(false)
   const result=row.result!
+  const safeSources=result.sources.filter(item=>item.url.startsWith('https://'))
   const navigate=(url:string)=>{
     if(/^https:\/\//.test(url)) void Linking.openURL(url).catch(()=>{})
   }
@@ -56,12 +59,12 @@ function Sources({row}:{row:Row}) {
         return false
       }} onOpenWindow={e=>navigate(e.nativeEvent.targetUrl)}
     />}
-    {result.sources.length>0 && <View>
+    {safeSources.length>0 && <View>
       <Pressable accessibilityRole="button" style={s.links} onPress={()=>setOpen(!open)}>
-        {icon('globe',14,color.secondary)}<Text style={s.meta}>Photo {row.id} · Web sources ({result.sources.length})</Text>
+        {icon('globe',14,color.secondary)}<Text style={s.meta}>Photo {row.id} · Web sources ({safeSources.length})</Text>
         {icon(open?'chevron.up':'chevron.down',13,color.secondary)}
       </Pressable>
-      {open&&result.sources.filter(item=>item.url.startsWith('https://')).map(item=>
+      {open&&safeSources.map(item=>
         <Pressable key={item.url} style={s.links} accessibilityRole="link" onPress={()=>navigate(item.url)}>
           <Text numberOfLines={2} style={[s.meta,{color:color.accent}]}>{item.title}</Text>
         </Pressable>)}
@@ -96,9 +99,11 @@ export function PhotoResult({row,copy,retry,remove}:{row:Row;copy:Copy;retry:()=
 const s=StyleSheet.create({
   group:{gap:10,marginBottom:10},
   card:{backgroundColor:color.panel,borderRadius:17,borderWidth:1,borderColor:color.edge,paddingVertical:14,paddingHorizontal:15,gap:12},
-  top:{flexDirection:'row',alignItems:'center',gap:11},
+  top:{flexDirection:'row',alignItems:'flex-start',gap:11},
+  metaRow:{flexDirection:'row',alignItems:'center',gap:11},
   marker:{fontSize:14,fontWeight:'700',color:color.text,textAlign:'center',minWidth:35,maxWidth:'40%',borderRadius:8,backgroundColor:'#32353b',overflow:'hidden',paddingHorizontal:7,paddingVertical:5},
-  topic:{fontSize:16,fontWeight:'500',lineHeight:21,flex:1,color:'#d0d3da'},
+  topic:{fontSize:16,fontWeight:'600',lineHeight:22,flex:1,color:'#edf0f4'},
+  tag:{alignSelf:'flex-start',fontSize:13,fontWeight:'600',color:color.secondary,backgroundColor:'#282a30',paddingHorizontal:9,paddingVertical:3,borderRadius:10,overflow:'hidden',marginBottom:8},
   answer:{flexDirection:'row',alignItems:'center',gap:11},
   choice:{minWidth:35,backgroundColor:color.accent,color:'#15210c',fontSize:18,fontWeight:'800',paddingVertical:6,paddingHorizontal:8,borderRadius:10,overflow:'hidden',textAlign:'center',maxWidth:'38%'},
   value:{flex:1,fontSize:20,lineHeight:26,fontWeight:'600',letterSpacing:-0.3,color:color.text},

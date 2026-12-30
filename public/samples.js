@@ -10,7 +10,7 @@ export const samples = [
 ]
 export function sample(number) {
   const s = samples[(number-1) % samples.length]
-  return {...s, number:String(number), kind:s.choice ? 'choice':'code'}
+  return {...s, question:s.text, number:String(number), kind:s.choice ? 'choice':'code'}
 }
 export function sampleResult(number) {
   return { questions:[sample(number)], sources:[] }

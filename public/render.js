@@ -1,4 +1,4 @@
-import { providers } from './models.js'
+import { models } from './models.js'
 export const $ = s => document.querySelector(s)
 export function el(tag, cls, text) {
   const node = document.createElement(tag)
@@ -22,7 +22,7 @@ export function button(label, cls, action, glyph, iconOnly = false) {
   if (iconOnly) {
     b.title = label
     b.setAttribute('aria-label', label)
-  } else b.append(label)
+  } else if (label) b.append(label)
   b.onclick = action
   return b
 }
@@ -49,16 +49,27 @@ export async function copyText(text, message = 'Copied') {
   }
   toast(message)
 }
-function formatCode(code) {
+function formatCode(code, language = '') {
   const node = el('code')
+  const lang = language.toLowerCase()
+  const usesHash = /\b(python|py|ruby|rb|bash|sh|shell|zsh|yaml|yml|r|perl|toml|makefile)\b/.test(lang)
+  const usesSql = /\bsql\b/.test(lang)
+  const commentPattern = usesSql ? '--.*' : usesHash ? '#.*' : '\\/\\/.*|\\/\\*[\\s\\S]*?\\*\\/'
   // Highlight tokens as text nodes. No provider text is injected into HTML.
-  const tokens = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#.*|\/\/.*|\b(?:class|if|else|def|elif|return|from|let|const|var|yield|int|void|bool|function|for|while|try|catch|except|async|await|break|in|of|import|not|or|and|True|False|None|null|public|static|new)\b|\b\d+\b|\b\w+(?=\())/g
+  const keywords = 'class|if|else|def|elif|return|from|let|const|var|yield|int|void|bool|function|for|while|try|catch|except|finally|async|await|break|continue|pass|raise|throw|switch|case|default|struct|enum|export|in|of|import|not|or|and|is|self|this|super|True|False|None|true|false|null|undefined|public|private|static|new|fn|pub|mut|SELECT|FROM|WHERE|JOIN|GROUP|ORDER|BY|DISTINCT|INSERT|UPDATE|DELETE'
+  const tokens = new RegExp(
+    '("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|' + commentPattern +
+    '|\\b(?:' + keywords + ')\\b' +
+    '|\\b(?:0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?)\\b' +
+    '|\\b\\w+(?=\\())', 'g'
+  )
+  const isComment = usesSql ? s => s.startsWith('--') : usesHash ? s => s.startsWith('#') : s => s.startsWith('//') || s.startsWith('/*')
   const pieces = code.split(tokens)
-  for (const [i,str] of pieces.entries()) {
-    if (!(i%2)) {node.append(str);continue}
-    const color = /^['"]/.test(str) ? 'str' : /^(#|\/\/)/.test(str) ? 'comment' :
-      /^\d/.test(str) ? 'num' : pieces[i+1]?.startsWith('(') ? 'fn' : 'kw'
-    node.append(el('span',color,str))
+  for (const [i, str] of pieces.entries()) {
+    if (!(i % 2)) { node.append(str); continue }
+    const color = /^['"]/.test(str) ? 'str' : isComment(str) ? 'comment' :
+      /^\d/.test(str) ? 'num' : pieces[i + 1]?.startsWith('(') ? 'fn' : 'kw'
+    node.append(el('span', color, str))
   }
   const pre = el('pre')
   pre.append(node)
@@ -67,10 +78,10 @@ function formatCode(code) {
 function codeBox(question) {
   const box = el('div','codebox')
   const heading = el('div','codeheader')
-  const label = el('span')
+  const label = el('span','codelang')
   label.append(icon('code'),question.language || 'Code')
-  heading.append(label,button('Copy code','icon-button',()=>copyText(question.answer, 'Code copied'),'copy',true))
-  box.append(heading,formatCode(question.answer))
+  heading.append(label,button('Copy','code-copy',()=>copyText(question.answer, 'Code copied'),'copy'))
+  box.append(heading,formatCode(question.answer, question.language))
   return box
 }
 export function marker(question, id, index, total) {
@@ -78,48 +89,69 @@ export function marker(question, id, index, total) {
   return 'Q' + (number || id + (total > 1 ? '.' + (index+1) : ''))
 }
 export function copyLine(q, mark) {
-  return [mark, ' · ', q.topic, q.kind === 'code' ? '\n' : ' — ',q.choice ? q.choice + '. ' : '', q.answer].join('')
+  const cue = (q.question || q.topic || '').trim()
+  return [mark, ' · ', cue, q.kind === 'code' ? '\n' : ' — ', q.choice ? q.choice + '. ' : '', q.answer].join('')
 }
 function addSources(node,result) {
-  if (!result.sources?.length) return
+  const safe = (result.sources || []).filter(source => /^https:\/\//.test(source.url))
+  if (!safe.length) return
   const links = el('details','sources')
-  links.append(el('summary',null,'Web sources for this photo'))
-  for (const source of result.sources) {
-    if (!/^https?:\/\//.test(source.url)) continue
+  links.open = true
+  const sum = el('summary')
+  sum.append(icon('globe'), 'Web sources (' + safe.length + ')')
+  links.append(sum)
+  const list = el('div','source-list')
+  for (const source of safe) {
     const link = el('a','source',source.title)
     link.href = source.url
     link.target='_blank'
     link.rel='noopener noreferrer'
-    links.append(link)
+    list.append(link)
   }
+  links.append(list)
   node.append(links)
 }
 
 function answerCard(q, job, index) {
   const mark = marker(q, job.id, index, job.result.questions.length)
-  const card = el('article','card')
+  const card = el('article','card kind-' + q.kind)
   const extra = el('div','extra')
   extra.hidden = true
+
+  const head = el('div','card-head')
+  const meta = el('div','card-meta')
+  meta.append(el('span','marker',mark))
+  if (q.question && q.topic && q.topic.trim() && q.topic.trim().toLowerCase() !== q.question.trim().toLowerCase()) {
+    meta.append(el('span','topic-tag',q.topic.trim()))
+  }
+  head.append(meta, button('Copy answer','card-copy',()=>copyText(copyLine(q,mark),'Answer copied'),'copy',true))
+  card.append(head)
+
   const top = button('','qline',()=>{
     extra.hidden = !extra.hidden
     top.setAttribute('aria-expanded', String(!extra.hidden))
+    card.classList.toggle('open', !extra.hidden)
   })
   top.setAttribute('aria-expanded','false')
-  top.append(el('span','marker',mark),el('span',null,q.topic || 'Photo ' + job.id),icon('down'))
+  const qText = (q.question || q.topic || 'Photo ' + job.id).trim()
+  top.append(el('span','qtext',qText),icon('down'))
   card.append(top)
+
   if (q.kind === 'code') card.append(codeBox(q))
   else {
-    const sol = el('div', 'solution ' + q.kind + (q.answer.length>42 ? ' long' : ''))
+    const sol = el('div', 'solution ' + q.kind + (q.answer.length>48 ? ' long' : ''))
     if (q.choice) sol.append(el('span','choice',q.choice))
     if (q.kind === 'unclear') sol.append(icon('warning'))
-    sol.append(el('span',null,q.answer))
+    sol.append(el('span','answer-text',q.answer))
     card.append(sol)
   }
-  if (q.detail) extra.append(el('p',null,q.detail))
-  addSources(extra,job.result)
+
+  if (q.detail) card.append(el('p','explanation',q.detail))
+  addSources(card,job.result)
+
   const row = el('div','answer-actions')
-  row.append(button('Copy answer','',()=>copyText(copyLine(q,mark),'Answer copied'),'copy'),
-    el('small',null,job.options.demo ? 'Sample answer' : providers[job.options.provider].models[job.options.model]))
+  row.append(button('Copy with question','',()=>copyText(copyLine(q,mark),'Answer copied'),'copy'),
+    el('small','model-badge',job.options.demo ? 'Sample answer' : (models[job.options.model] || job.options.model)))
   extra.append(row)
   card.append(extra)
   return card

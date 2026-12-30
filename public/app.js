@@ -1,7 +1,7 @@
 import { PhotoQueue } from './queue.js'
 import { sample, sampleResult } from './samples.js'
 import { $, button, el, icon, toast, copyText, copyLine, jobView, marker } from './render.js'
-import { ready, preferences, loadConfig, settings, dialog, keyFor } from './settings.js'
+import { ready, preferences, loadConfig, settings, dialog, keyFor, initTheme, toggleTheme } from './settings.js'
 import { freezeFrame, sendPhoto } from './photo.js'
 
 const answers = $('#answers')
@@ -15,18 +15,26 @@ let cameraAttempt = 0
 let userActed = false
 let isStarting = false
 let expanded = false
+let compact = false
+
+initTheme()
+try {
+  compact = localStorage.getItem('snapsolve-compact') === 'true'
+} catch {}
+document.body.classList.toggle('compact', compact)
+$('#density')?.setAttribute('aria-pressed', String(compact))
 
 const queue = new PhotoQueue(async (input, options, signal) => {
   if (options.demo) {
     if (!input.initial) await new Promise(resolve=>setTimeout(resolve, input.number % 2 ? 650 : 1250))
     return sampleResult(input.number)
   }
-  if (!ready(options.provider)) throw new Error('Connect AI to solve this photo.')
-  return sendPhoto(input, options, keyFor(options.provider), signal)
+  if (!ready()) throw new Error('Connect Gemini to solve this photo.')
+  return sendPhoto(input, options, keyFor(), signal)
 }, render)
 
 function done() { return queue.items.filter(job=>job.state==='done') }
-function unlinked() { return queue.items.filter(job=>job.state==='error' && job.error==='Connect AI to solve this photo.') }
+function unlinked() { return queue.items.filter(job=>job.state==='error' && job.error==='Connect Gemini to solve this photo.') }
 function refreshKey(follow) {
   const key = $('#answerKey')
   const choices = []
@@ -36,8 +44,16 @@ function refreshKey(follow) {
       const mark = marker(q,job.id,i,list.length)
       const link = button('','key-item',()=>{
         const target = $('#photo-'+job.id).querySelectorAll('.card')[i]
-        target.scrollIntoView({block:'nearest'})
+        try {
+          target.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        } catch {
+          target.scrollIntoView({ block: 'nearest' })
+        }
         target.querySelector('.qline').focus({preventScroll:true})
+        target.classList.remove('flash-card')
+        void target.offsetWidth
+        target.classList.add('flash-card')
+        setTimeout(() => target.classList.remove('flash-card'), 900)
       })
       link.append(el('span',null,mark),el('strong',null,q.choice))
       choices.push(link)
@@ -95,8 +111,8 @@ function showSamples() {
   $('#start').hidden=false
   $('#fallback').hidden=true
   $('.frame').hidden=false
-  $('#flipCamera').hidden=false
-  captureLabel('Scan sample question','Tap to scan sample')
+  $('#flipCamera').hidden=true
+  captureLabel('Scan sample question','Tap shutter to scan sample')
   queue.clear()
   nextSample=4
   stageSample()
@@ -110,7 +126,7 @@ function leaveDemo() {
   $('#finder').classList.remove('demo')
   $('#start').hidden=true
   $('#mode span').textContent='Camera'
-  captureLabel('Take a photo',ready() ? 'Auto-solve on' : 'Connect AI for answers')
+  captureLabel('Take a photo',ready() ? 'Auto-solve on' : 'Connect Gemini for answers')
 }
 function openSettings(connection=false) {
   userActed=true
@@ -128,7 +144,7 @@ function confirmClear(action) {
   const body=dialog('Clear all answers?')
   body.append(el('p',null,'This removes the current photos and answers and cancels pending requests.'))
   const row=el('div','split')
-  row.append(button('Cancel','secondary',()=>panel.close()),button('Clear all','primary danger',()=>{
+  row.append(button('Cancel','secondary',()=>panel.close()),button('Clear All','primary danger',()=>{
     panel.close()
     action()
   }))
@@ -181,7 +197,7 @@ async function startCamera() {
     video.classList.toggle('front',actual==='user')
     if (actual && actual!==side) toast('Only one camera is available.')
     $('#mode span').textContent='Live camera'
-    captureLabel('Take a photo',ready() ? 'Auto-solve on' : 'Connect AI for answers')
+    captureLabel('Take a photo',ready() ? 'Auto-solve on' : 'Connect Gemini for answers')
     $('#flash').hidden=!track.getCapabilities?.().torch
     track.onended=()=>{if(attempt===cameraAttempt){stop();fallback('Camera paused. Tap below to reconnect.')}}
   } catch (error) {
@@ -223,7 +239,7 @@ function importFiles(input) {
     leaveDemo()
     fallback('Keep choosing photos or start the live camera.')
     $('#fallback strong').textContent='Photo library'
-    $('#again').textContent='Use camera'
+    $('#again').textContent='Use Camera'
   }
   for (const file of files) queue.add({file},preferences())
   if (!ready()) queueMicrotask(()=>openSettings(true))
@@ -233,10 +249,19 @@ function toggleExpanded(force) {
   document.body.classList.toggle('expanded',expanded)
   $('#expand').replaceChildren(icon(expanded?'camera':'maximize'))
   $('#expand').setAttribute('aria-label',expanded?'Show camera':'Expand answers')
+  $('#expand').title=expanded?'Show camera':'Reader view'
 }
 $('#connection').onclick=()=>openSettings(true)
+$('#themeToggle').onclick=()=>toggleTheme()
 $('#settings').onclick=()=>openSettings(false)
+$('#density').onclick=()=>{
+  compact=!compact
+  document.body.classList.toggle('compact',compact)
+  $('#density').setAttribute('aria-pressed',String(compact))
+  try { localStorage.setItem('snapsolve-compact', String(compact)) } catch {}
+}
 $('#expand').onclick=()=>toggleExpanded()
+$('#handle').onclick=()=>toggleExpanded()
 $('#start').onclick=()=>startCamera()
 $('#again').onclick=()=>startCamera()
 $('#shutter').onclick=shutter

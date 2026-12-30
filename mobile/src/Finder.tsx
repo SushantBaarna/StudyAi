@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera'
 import { launchImageLibraryAsync } from 'expo-image-picker'
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics'
 import { color, icon, Primary, Tool } from './ui'
-import { type Photo, type Options, providers } from './session'
+import { type Photo, type Options } from './session'
 import { discard } from './device'
 
 type Props={
@@ -75,7 +75,7 @@ export function Finder({options,connected,startSetup,paused,submit,notice,epoch}
       <View style={s.overlay} pointerEvents="box-none">
         <View style={s.top}>
           <View style={s.status}><View style={[s.dot,{backgroundColor:connected?color.accent:color.amber}]}/>
-            <Text style={s.caption}>{!connected?'Add API key':ready?'Auto-solve · '+providers[options.provider].name:'Starting camera…'}</Text>
+            <Text style={s.caption}>{!connected?'Add API key':ready?'Auto-solve · Gemini':'Starting camera…'}</Text>
           </View>
           {facing==='back' && <Tool round label={torch?'Turn flashlight off':'Turn flashlight on'}
             name={torch?'flashlight.on.fill':'flashlight.off.fill'} tint={torch?color.accent:color.text}
@@ -101,8 +101,8 @@ export function Finder({options,connected,startSetup,paused,submit,notice,epoch}
       {!permission ? <ActivityIndicator color={color.accent}/> : <>
         {icon('camera.viewfinder',36,color.accent)}
         <Text style={s.title}>{broken?'Camera unavailable':'Scan a question'}</Text>
-        <Text style={s.description}>Take photos one after another. Each shot goes straight to {providers[options.provider].name} for an answer.</Text>
-        <Primary title={!connected?'Connect AI':broken?'Retry camera':permission.canAskAgain?'Enable camera':'Open iPhone Settings'}
+        <Text style={s.description}>Take photos one after another. Each shot goes straight to Gemini for an answer.</Text>
+        <Primary title={!connected?'Connect Gemini':broken?'Retry camera':permission.canAskAgain?'Enable camera':'Open iPhone Settings'}
           onPress={!connected?startSetup:enable}/>
         {connected && <Pressable accessibilityRole="button" onPress={library} style={s.import}>
           {icon('photo.on.rectangle',17)}<Text style={s.caption}>Choose photos</Text>
